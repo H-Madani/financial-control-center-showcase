@@ -1,49 +1,52 @@
 # Financial Control Center
 
-> **Portfolio showcase only. Source code and production data are not included.**
+A workspace for finance teams to **prioritize payments, plan daily funding, monitor tax-invoice deadlines, and reconcile bank activity** without working across disconnected reports.
 
-A finance-operations workspace designed to turn fragmented payment, liquidity, tax-invoice, and bank-ledger inputs into focused daily decisions. The reviewed implementation combines wallboard monitoring, exception queues, payment-date planning, daily cash requirements, tax response controls, bank reconciliation, and role-based access in one interface.
+[Explore the modules](#explore-the-modules) · [See the architecture](#how-the-system-fits-together) · [Check implementation status](guide-status-and-evidence.md)
 
-![Illustrative Financial Control Center overview using synthetic data](visual-hero.svg)
+![Finance dashboard mockup showing the payment queue, priority exceptions, and daily funding with synthetic data](visual-hero.svg)
 
-*Illustrative mockup — Synthetic data. This image represents the reviewed interaction model; it is not a production screenshot.*
+*Illustrative mockup with synthetic data, not a production screenshot.*
 
-## The 60-second case study
+## The problem
 
-**Problem.** Finance teams must make time-sensitive decisions across disconnected operational feeds, spreadsheets, payment workflows, and accounting records. A raw BI table can show records, but it does not by itself create a shared operating queue or a clear next action.
+A payment list can tell a finance team what is open, but not what to review first or how much cash is needed on a selected day. Tax invoices and bank reconciliation add separate follow-up queues. This workspace brings those decisions into one place while keeping the underlying financial records read-only.
 
-**Target users.** Finance operators, accounting supervisors, and finance leaders who need different levels of detail: a glanceable team display, action-oriented work queues, and management-level funding views.
+## A quick walkthrough
 
-**Core outcome.** The product gives finance teams a shared view of the payment queue and priorities, scheduled payments and daily funding needs, tax-invoice deadlines, bank reconciliation, and access permissions.
+1. **Find what needs attention.** Start in the [Payment Control Room](section-01-payment-control-room.md), then open the requests behind a busy queue segment or check [Special Priorities](section-02-special-priorities.md).
+2. **Turn the queue into a funding plan.** Schedule selected requests, then use [Daily Funding](section-03b-daily-funding.md) to see how scheduled payments, cheques, and credit repayments add up for the day.
+3. **Review exceptions.** Use [Tax Invoice Control](section-04-tax-invoice-control.md) to prioritize approaching deadlines and [Bank Reconciliation](section-05-bank-reconciliation.md) to separate clear matches from items that need a person to investigate.
 
-**Implementation status.** Six product areas are implemented in the reviewed local codebase. Collector Operations is an explicit prototype: its queue adapter and interface exist, while the review actions are not wired to a write endpoint. Production rollout and business impact were not verified.
+## Explore the modules
 
-## Information flow
+### Payment operations
+- [Payment Control Room](section-01-payment-control-room.md): queue health, overdue items, [matrix drill-down](section-01a-queue-matrix-drilldown.md), and optional [market context](section-01b-market-context.md).
+- [Special Priorities](section-02-special-priorities.md): a shared queue for urgent exceptions.
 
-![Illustrative information-flow diagram for the Financial Control Center](visual-information-flow.svg)
+### Liquidity management
+- [Payment planning](section-03-liquidity-planning.md) and [liquidity overview](section-03a-liquidity-overview.md): see the pipeline and schedule upcoming payments.
+- [Daily Funding](section-03b-daily-funding.md): break down the cash requirement for a selected date.
+- [Payable Cheques](section-03c-payable-cheques.md) and [Credit Repayments](section-03d-credit-repayments.md): trace the obligations that feed the daily total.
 
-*Illustrative architecture diagram. External systems and records are generic; no production endpoint, organization, or real data is shown.*
+### Tax and reconciliation
+- [Tax Invoice Control](section-04-tax-invoice-control.md): review [response deadlines](section-04a-tax-reaction-deadlines.md) and [exceptions](section-04b-tax-exception-controls.md).
+- [Bank Reconciliation](section-05-bank-reconciliation.md): compare statements with the ledger, review [monthly fees](section-05a-monthly-bank-fees.md), and open the [Excel review export](section-05b-reconciliation-export.md).
 
-## Explore the product
+### Administration and prototype
+- [Access Administration](section-07-access-administration.md): manage who can view each area and perform specific actions.
+- [Collector Operations](section-06-collector-operations.md) **(prototype)**: preview the collection-slip queue. Approve and correction actions are not wired up.
 
-| Area | Status | What it helps answer | Deep dive |
-|---|---|---|---|
-| Payment Control Room | Implemented | Where is work accumulating, and which queue cells need attention? | [Module](section-01-payment-control-room.md) · [Matrix drill-down](section-01a-queue-matrix-drilldown.md) · [Market context](section-01b-market-context.md) |
-| Special Priorities | Implemented | Which requests must be handled now, within an hour, or today? | [Module](section-02-special-priorities.md) |
-| Liquidity Management | Implemented | What is in the payment pipeline, when should it be paid, and how much cash is needed? | [Planning](section-03-liquidity-planning.md) · [Overview](section-03a-liquidity-overview.md) · [Daily funding](section-03b-daily-funding.md) · [Payable cheques](section-03c-payable-cheques.md) · [Credit repayments](section-03d-credit-repayments.md) |
-| Tax Invoice Control | Implemented | Which invoices are approaching a response deadline or violate special control rules? | [Module](section-04-tax-invoice-control.md) · [Deadlines](section-04a-tax-reaction-deadlines.md) · [Exception controls](section-04b-tax-exception-controls.md) |
-| Bank Reconciliation | Implemented | Which bank and ledger items match, need review, or remain open? | [Module](section-05-bank-reconciliation.md) · [Monthly fees](section-05a-monthly-bank-fees.md) · [Excel export](section-05b-reconciliation-export.md) |
-| Collector Operations | Prototype | What has been submitted, needs correction, or is ready for export? | [Module](section-06-collector-operations.md) |
-| Access Administration | Implemented | Who can see each workspace and perform each controlled action? | [Module](section-07-access-administration.md) |
+## How the system fits together
 
-## Product and engineering notes
+![Diagram showing read-only source data and validated uploads passing through application services into the finance workspaces](visual-information-flow.svg)
 
-- [System architecture](guide-architecture.md)
-- [Data contracts, cache, and resilience](guide-data-and-resilience.md)
-- [Access control and privacy boundary](guide-security-and-privacy.md)
-- [Reviewed implementation status](guide-status-and-evidence.md)
+*Illustrative architecture with generic systems and synthetic examples.*
 
-## Scope boundary
+Read-only feeds and validated uploads enter the application. The dashboard stores its own schedules, priorities, and results separately from upstream records.
 
-This showcase was built from a read-only review of the local interface, documentation, tests, and related implementation files. It contains no source code, executable file, Git history, production data, real name, customer record, internal address, credential, or system configuration. All interface visuals are labeled illustrative mockups and use synthetic data. No open-source license is granted or implied.
+[System architecture](guide-architecture.md) · [Data and resilience](guide-data-and-resilience.md) · [Access and privacy](guide-security-and-privacy.md)
 
+## Scope and evidence
+
+Six of the seven areas are implemented in the reviewed local version; Collector Operations is a prototype. Production rollout and measured business impact were not verified. This case study includes documentation and synthetic mockups only, not source code or production data.
